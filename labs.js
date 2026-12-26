@@ -49,7 +49,8 @@
   }
 
   /* Rank labs for a student.
-   * Hard filters: minimum grade and format. Soft score: text similarity (70%) + skill fit (30%).
+   * Hard filters: minimum grade and format. Soft score: text similarity (70%) + skill fit (30%),
+   * or text similarity alone when a lab lists no required skills. Unknown formats are never filtered out.
    * Returns [{lab, score, shared}] best first. */
   function rankLabs(labs, student) {
     const gi = Math.max(0, GRADES.indexOf(student.grade));
@@ -67,10 +68,10 @@
     const hay = (l) => labText(l).toLowerCase();
     const rows = eligible.map((lab, i) => {
       const req = terms(lab.skills);
-      const fit = req.length ? req.filter((r) => mine.has(r)).length / req.length : 0;
+      const fit = req.length ? req.filter((r) => mine.has(r)).length / req.length : null; // null: the lab lists no required skills
       const h = hay(lab);
       const shared = [...new Set([...terms(student.interests), ...terms(student.skills)])].filter((t) => h.includes(t));
-      return { lab, score: 0.7 * sims[i] + 0.3 * fit, shared };
+      return { lab, score: fit === null ? sims[i] : 0.7 * sims[i] + 0.3 * fit, shared };
     });
     return rows.sort((a, b) => b.score - a.score);
   }

@@ -6,7 +6,7 @@ A free web app that teaches high school students how prosthetic hands read muscl
 
 ![The Signal Lab: a noisy simulated muscle signal and its power spectrum](docs/screenshot.png)
 
-> **Educational project.** The signal-processing code is real, but the built-in muscle signals are simulated and the lab directory contains demo entries only.
+> **Educational project.** The signal-processing code is real, but the built-in muscle signals are simulated. The lab directory lists real labs from public university pages; they are not partners and have not endorsed NeuroPath.
 
 Built by Paula Cecilia Pabon Ruiz, with AI assistance.
 
@@ -32,7 +32,7 @@ Then open http://localhost:8000. There is nothing to install or build, and no da
 Four layers, all runnable on your own computer. Numbers below are from the packaged version.
 
 ```
-node tests/unit.test.js               # 50 checks of the math, edge cases, CSV safety and outreach rules
+node tests/unit.test.js               # 54 checks of the math, edge cases, CSV safety and outreach rules
 python3 tests/validate_scipy.py       # cross-checks dsp.js against SciPy/NumPy (pip install numpy scipy)
 python3 tests/browser_test.py         # clicks through the whole app in real Chromium (pip install playwright)
 python3 tests/browser_features_test.py  # presets, badges, sound, lab bridge, checklist, downloads, routing, speed
@@ -58,7 +58,7 @@ python3 tests/browser_features_test.py  # presets, badges, sound, lab bridge, ch
 | `style.css` | Look and layout, light and dark mode, phone layout |
 | `dsp.js` | **Signal processing**: filters, FFT, envelope, detection, scoring, simulated muscle, CSV import |
 | `labs.js` | Lab matching and the outreach-email rules |
-| `labs-data.js` | The lab list (demo entries) and settings. **You edit this.** |
+| `labs-data.js` | The lab list (real labs, with sources) and settings. **You edit this.** |
 | `app.js` | Connects everything to the page: plots, sliders, challenge, gripper, quiz, lab finder |
 | `tests/` | Unit tests, SciPy cross-check, two browser test suites |
 | `CODE_GUIDE.md` | **Read this.** Explains the code so you can answer questions about it |
@@ -73,7 +73,7 @@ python3 tests/browser_features_test.py  # presets, badges, sound, lab bridge, ch
 
 ## Limitations
 - The simulated muscle is a model, not a recording. It includes realistic problems but is simpler than real EMG.
-- The lab directory has no real labs yet, so "Find a lab" is a working prototype of the matching and email flow, not a live service.
+- The lab directory is small and was checked against public pages on the date shown in each entry. Addresses and policies change, and most labs do not say whether they take high school students.
 - The gripper uses one on/off threshold. Real prosthetics add graded force and pattern recognition.
 
 ## License

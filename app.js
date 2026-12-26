@@ -673,7 +673,7 @@
     el.innerHTML = '<p class="eyebrow">Next step</p><h3>You just processed an EMG signal. Who works with signals like this?</h3>' +
       (top.length ? '<ul class="bridge-list">' + top.map((r) => "<li><strong>" + esc(r.lab.lab) + "</strong>" + (r.lab.demo ? '<span class="badge">Demo</span>' : "") +
         '<br><span class="muted">' + esc(r.lab.institution) + " · topics: " + esc((r.lab.tags || []).slice(0, 4).join(", ")) + "</span></li>").join("") + "</ul>" : "") +
-      '<p class="muted">The directory shows demo entries until real labs opt in.</p>' +
+      '<p class="muted">Real labs, listed from public information. They are not NeuroPath partners.</p>' +
       '<button type="button" class="btn small" id="bridgeGo">See labs that fit this \u2192</button>';
     $("#bridgeGo").addEventListener("click", goToLabsFromLab);
   }
@@ -747,7 +747,8 @@
     const t = $("#optInText");
     if (form) t.innerHTML = 'Want to hear from prepared students on your terms, with a cap you control? <a href="' + esc(form) + '" target="_blank" rel="noopener noreferrer">Opt in here</a>.';
     else if (mail) t.innerHTML = 'Want to hear from prepared students on your terms, with a cap you control? <a href="mailto:' + esc(mail) + '">Email us to opt in</a>.';
-    else t.textContent = "Lab opt-in opens soon. Labs will choose whether to be listed and how many student emails they receive each month.";
+    else t.textContent = "Labs are listed from public university pages.";
+    if (CFG.removalUrl) t.innerHTML += ' To correct or remove your lab\'s listing, <a href="' + esc(CFG.removalUrl) + '" target="_blank" rel="noopener noreferrer">open a request on GitHub</a>.';
   }
 
   function student() {
@@ -776,7 +777,8 @@
     const tags = (l.tags || []).length ? "<br><strong>Topics:</strong> " + l.tags.map(esc).join(", ") : "";
     let action;
     if (l.demo) action = '<p class="muted"><strong>Demo entry.</strong> This lab is not real, so no email is generated.</p>';
-    else if (!l.contact) action = '<p class="muted">This lab has not provided a contact address yet.</p>';
+    else if (l.applyUrl) action = '<p><a class="btn small" href="' + esc(l.applyUrl) + '" target="_blank" rel="noopener noreferrer">See how to apply</a></p>';
+    else if (!l.contact) action = '<p class="muted">No public contact address was found for this lab.</p>';
     else action =
       '<div class="draft"><label for="q' + i + '"><strong>Your question about their paper</strong> (your own words, ' + LABS.MIN_QUESTION_WORDS + '+ words)</label>' +
       '<textarea id="q' + i + '" rows="3"></textarea><p class="muted" id="qc' + i + '">0 / ' + LABS.MIN_QUESTION_WORDS + " words</p>" +
@@ -785,11 +787,15 @@
       '<label class="check small"><input type="checkbox" id="pr' + i + '"> Add one sentence about my NeuroPath practice (self-reported, not a certification)</label>' +
       '<button type="button" class="btn small" id="b' + i + '">Build draft</button>' +
       '<p class="error" id="e' + i + '" role="alert" hidden></p><div id="d' + i + '" hidden></div></div>';
+    const paper = l.paperUrl ? '<a href="' + esc(l.paperUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(l.paper) + "</a>" : esc(l.paper);
+    const format = l.format === "unknown" ? "format not stated" : l.format;
+    const note = l.note ? '<p class="hint"><strong>From the lab\'s page:</strong> ' + esc(l.note) + "</p>" : l.demo ? "" : '<p class="muted">The page we checked does not say whether the lab takes high school students.</p>';
+    const source = l.sourceUrl ? '<p class="muted"><a href="' + esc(l.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + (l.contact ? "Where this email is published" : "Source page") + "</a>, checked " + esc(l.checked) + ".</p>" : "";
     return '<article class="lab"><h3>' + esc(l.pi) + (l.demo ? '<span class="badge">Demo</span>' : "") + "</h3>" +
-      '<p class="meta">' + esc(l.lab) + " · " + esc(l.institution) + " (" + esc(l.state) + ") · " + esc(l.department) + " · " + esc(l.format) + " · grade " + esc(l.minGrade) + "+ " +
+      '<p class="meta">' + esc(l.lab) + " · " + esc(l.institution) + " (" + esc(l.state) + ") · " + esc(l.department) + " · " + esc(format) + (l.minGrade ? " · grade " + esc(l.minGrade) + "+" : "") + " " +
       '<span class="match">match ' + Math.round(r.score * 100) + "</span></p>" +
       "<p>" + esc(l.summary) + "</p>" +
-      '<p class="muted"><strong>Paper:</strong> ' + esc(l.paper) + " (" + esc(l.paperYear) + ")" + tags + "<br><strong>Why it fits:</strong> " + why + "</p>" + action + "</article>";
+      '<p class="muted"><strong>Paper:</strong> ' + paper + " (" + esc(l.paperYear) + ")" + tags + "<br><strong>Why it fits:</strong> " + why + "</p>" + note + source + action + "</article>";
   }
 
   function downloadText(filename, text) {
@@ -802,7 +808,7 @@
 
   function bindLabCard(r, i) {
     const l = r.lab;
-    if (l.demo || !l.contact) return;
+    if (l.demo || l.applyUrl || !l.contact) return;
     const q = $("#q" + i), count = $("#qc" + i), build = $("#b" + i), err = $("#e" + i), box = $("#d" + i);
     q.addEventListener("input", () => { count.textContent = LABS.wordCount(q.value) + " / " + LABS.MIN_QUESTION_WORDS + " words"; });
     build.addEventListener("click", () => {

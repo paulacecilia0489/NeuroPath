@@ -158,12 +158,13 @@ async def main():
         await page.fill("#fSkills", "python, signal processing")
         await page.click("#findForm button[type=submit]")
         first = await page.locator(".lab h3").first.inner_text()
-        check("Jordan Sample" in first and "demo" in first.lower(), "BCI demo lab ranks first and is badged Demo")
-        check(await page.locator("button:has-text('Build draft')").count() == 0, "demo labs cannot generate emails")
+        check(("Bin He" in first or "Mill" in first or "Oweiss" in first) and "demo" not in first.lower(), "a real BCI lab ranks first")
+        utah = page.locator(".lab", has_text="Utah NeuroRobotics")
+        check(await utah.locator("button:has-text('Build draft')").count() == 0 and await utah.locator("a:has-text('See how to apply')").count() == 1, "labs that ask for applications get a link, not an email draft")
         await page.screenshot(path=str(SHOTS / "7-find.png"), full_page=True)
 
-        # inject a REAL (non-demo) lab to test the email flow
-        await page.evaluate("""() => { window.NP_LABS.push({id:'real-1', demo:false, pi:'Dr. Test Person', lab:'Test Lab', institution:'Test U', state:'FL',
+        # use one made-up lab to test the email flow
+        await page.evaluate("""() => { window.NP_LABS.length = 0; window.NP_LABS.push({id:'real-1', demo:false, pi:'Dr. Test Person', lab:'Test Lab', institution:'Test U', state:'FL',
             department:'Biomedical Engineering', keywords:'EMG; prosthetics', summary:'Studies EMG control.', methods:'EMG; python',
             paper:'EMG control study', paperYear:2025, format:'either', minGrade:'freshman', skills:'python', contact:'pi@test.edu'}); }""")
         await page.click("#findForm button[type=submit]")
@@ -185,7 +186,7 @@ async def main():
 
         # ---- About + hash routing
         await page.click("#tab-about")
-        check("demo entries only" in (await page.locator("#view-about").inner_text()), "About states demo data honestly")
+        check("real labs and real papers" in (await page.locator("#view-about").inner_text()), "About states where lab data comes from")
         await page.goto(URL + "#find")
         check(await page.locator("#view-find").is_visible(), "#find deep link works")
 

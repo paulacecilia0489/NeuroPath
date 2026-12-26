@@ -14,7 +14,7 @@ def check(cond, msg):
         raise AssertionError(msg)
     print("  ok  " + msg)
 
-REAL_LAB = """() => { window.NP_LABS.push({id:'real-1', demo:false, tags:['EMG','prosthetics'], pi:'Dr. Test Person', lab:'Test Lab', institution:'Test U', state:'FL',
+REAL_LAB = """() => { window.NP_LABS.length = 0; window.NP_LABS.push({id:'real-1', demo:false, tags:['EMG','prosthetics'], pi:'Dr. Test Person', lab:'Test Lab', institution:'Test U', state:'FL',
   department:'Biomedical Engineering', keywords:'EMG; prosthetics; motor control', summary:'Studies EMG control.', methods:'EMG; python',
   paper:'Proportional myoelectric control', paperYear:2025, format:'either', minGrade:'freshman', skills:'python', contact:'pi@test.edu'}); }"""
 GOOD_Q = "Why did you choose proportional control over a simple threshold for the myoelectric prosthetic hand in your study?"
@@ -90,13 +90,13 @@ async def main():
         await pg.click("[data-preset=maxflex]"); await pg.click(".step-b >> nth=4")
         check(await pg.locator("#bridge").is_visible(), "bridge card appears at the end of the Signal Lab")
         btxt = await pg.locator("#bridge").inner_text()
-        check("Demo" in btxt and "demo entries" in btxt.lower(), "bridge labels directory entries as demos")
+        check("Demo" not in btxt and "not NeuroPath partners" in btxt, "bridge shows real labs and says they are not partners")
         await pg.click("#bridgeGo")
         check(await pg.locator("#view-find").is_visible(), "bridge button opens Find a lab")
         check("EMG" in await pg.input_value("#fInterests"), "interests are prefilled from the Signal Lab")
         n = await pg.locator(".lab").count()
         first = await pg.locator(".lab h3").first.inner_text()
-        check(n >= 2 and ("Motor" in await pg.locator(".lab .meta").first.inner_text() or "Neural" in await pg.locator(".lab .meta").first.inner_text()),
+        check(n >= 2 and "Topics: EMG" in await pg.locator(".lab").first.inner_text(),
               f"matches are shown automatically, best EMG lab first ({first.splitlines()[0]})")
         await pg.click("#tab-lab"); await pg.click("[data-preset=rest]"); await pg.click(".step-b >> nth=3")
         check(await pg.locator("#bridge").is_visible(), "bridge appears on step 4 once the challenge is solved")

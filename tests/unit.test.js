@@ -4,7 +4,8 @@ const D = require("../dsp.js");
 const L = require("../labs.js");
 global.window = {};
 require("../labs-data.js");
-const LABS = global.window.NP_LABS;
+const REAL = global.window.NP_LABS;      // the live directory
+const LABS = require("./demo-labs.js");  // fixed fake labs for the matching tests
 
 let passed = 0;
 function t(name, fn) { fn(); passed++; console.log("  ok  " + name); }
@@ -175,6 +176,37 @@ t("grade and format filters apply", () => {
 t("no overlap does not crash", () => {
   const r = L.rankLabs(LABS, { grade: "senior", interests: "zzzz", skills: "", mode: "any" });
   assert.ok(Array.isArray(r));
+});
+
+// ----- the live directory
+t("every real lab has the facts the app needs, with a source", () => {
+  assert.ok(REAL.length >= 10);
+  assert.strictEqual(new Set(REAL.map((l) => l.id)).size, REAL.length);
+  for (const l of REAL) {
+    for (const k of ["pi", "lab", "institution", "state", "department", "keywords", "summary", "paper", "paperYear", "checked"]) assert.ok(l[k], l.id + " needs " + k);
+    assert.ok(/^https:\/\//.test(l.sourceUrl), l.id + " needs a source page");
+    assert.ok(/^https:\/\/doi\.org\/10\./.test(l.paperUrl), l.id + " needs a DOI link");
+    assert.ok(!l.demo && !/demo|example|placeholder/i.test(l.pi + l.lab + l.institution), l.id + " looks fake");
+  }
+});
+t("each real lab has either one well-formed email or an application page, never both", () => {
+  for (const l of REAL) {
+    assert.notStrictEqual(Boolean(l.contact), Boolean(l.applyUrl), l.id);
+    if (l.contact) assert.ok(/^[^\s@]+@[^\s@]+\.(edu|org|ca)$/.test(l.contact), l.id);
+  }
+});
+t("real labs rank sensibly by topic", () => {
+  const top = (interests) => L.rankLabs(REAL, { grade: "freshman", interests, skills: "", mode: "any" })[0].lab;
+  assert.ok(top("EMG, prosthetics").tags.includes("EMG"));
+  assert.ok(top("sleep, dreaming").tags.includes("sleep"));
+  assert.ok(top("language, psycholinguistics").tags.includes("language"));
+});
+t("a lab with no listed skills is scored on topic alone, and an unknown format is kept", () => {
+  const lab = { keywords: "EMG", tags: [], format: "unknown" };
+  const s = { grade: "freshman", interests: "EMG", skills: "", mode: "remote" };
+  const r = L.rankLabs([lab], s);
+  assert.strictEqual(r.length, 1);
+  assert.ok(r[0].score > 0.99);
 });
 
 // ----- email
