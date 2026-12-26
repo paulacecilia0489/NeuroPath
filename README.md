@@ -11,7 +11,11 @@ A free web app that teaches high school students how prosthetic hands read muscl
 Built by Paula Cecilia Pabon Ruiz, with AI assistance.
 
 ## Why I built it
-Most high school students never touch real biosignals. Equipment is expensive, labs rarely say whether they welcome students, and nobody explains what a first project looks like. Students without mentors fall furthest behind. NeuroPath lets anyone with a browser practice on realistic signals and learn how to approach a lab well.
+I built NeuroPath after noticing a lack of resources for high schoolers with no experience in neuroengineering, and the systemic bottleneck that comes with not being able to get university-level research as a high schooler with no experience. Thus, I wanted to bridge the gap between curiosity for neuroengineering and actually being able to learn the basics and apply these newfound skills in meaningful research labs, tailored to the user's prior extracurriculars and research interests.
+
+Earlier this year, I went on a massive cold emailing sprint. I sent 40 emails per week, got a ton of rejections, sent a ton of follow-up emails, and spent hours researching the labs I reached out to, to decide if their research and current papers actually aligned with my academic interests. I curated a system for this sprint, and out of the nearly 150 emails I sent, I landed 2 research positions: one as a coding research assistant, and another as an independent IRB-approved project I am leading under the guidance of a university professor.
+
+I think this process would have been much more successful and less time-consuming if someone had simply explained it to me. NeuroPath is the tool I wish I had earlier this year. It explains the exact cold emailing formula that worked for me and landed me those 2 positions, and even when I didn't get a position, it helped me start connections at labs that interested me.
 
 ## Run it
 Use the [live app](https://paulacecilia0489.github.io/NeuroPath/), or run it on your own computer:
