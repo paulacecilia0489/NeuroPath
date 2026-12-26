@@ -1,6 +1,28 @@
 # NeuroPath
 
-Built by Paula Cecilia Pabon Ruiz
+A free web app that teaches high school students how prosthetic hands read muscle signals (EMG), then helps them write a specific, personal email to a research lab.
+
+**Open the app:** https://paulacecilia0489.github.io/NeuroPath/
+
+![The Signal Lab: a noisy simulated muscle signal and its power spectrum](docs/screenshot.png)
+
+> **Educational project.** The signal-processing code is real, but the built-in muscle signals are simulated and the lab directory contains demo entries only.
+
+Built by Paula Cecilia Pabon Ruiz, with AI assistance.
+
+## Why I built it
+Most high school students never touch real biosignals. Equipment is expensive, labs rarely say whether they welcome students, and nobody explains what a first project looks like. Students without mentors fall furthest behind. NeuroPath lets anyone with a browser practice on realistic signals and learn how to approach a lab well.
+
+## Run it
+Use the [live app](https://paulacecilia0489.github.io/NeuroPath/), or run it on your own computer:
+
+```bash
+git clone https://github.com/paulacecilia0489/NeuroPath.git
+cd NeuroPath
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. There is nothing to install or build, and no data leaves your device.
 
 ## Testing and validation
 Four layers, all runnable on your own computer. Numbers below are from the packaged version.
@@ -49,3 +71,6 @@ python3 tests/browser_features_test.py  # presets, badges, sound, lab bridge, ch
 - The simulated muscle is a model, not a recording. It includes realistic problems but is simpler than real EMG.
 - The lab directory has no real labs yet, so "Find a lab" is a working prototype of the matching and email flow, not a live service.
 - The gripper uses one on/off threshold. Real prosthetics add graded force and pattern recognition.
+
+## License
+[MIT](LICENSE)
